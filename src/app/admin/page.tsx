@@ -27,7 +27,8 @@ async function api(path: string, method: string, body?: unknown) {
 }
 
 export default function Admin() {
-  const [phase, setPhase] = useState<"loading" | "login" | "panel">("loading");
+  const [phase, setPhase] = useState<"loading" | "login" | "panel" | "error">("loading");
+  const [loadError, setLoadError] = useState("");
   const [state, setState] = useState<AdminState | null>(null);
   const [people, setPeople] = useState<Row[]>([]);
   const [year, setYear] = useState("");
@@ -42,7 +43,10 @@ export default function Admin() {
   const load = useCallback(async () => {
     const r = await api("/api/admin/state", "GET");
     if (r.status === 401) return setPhase("login");
-    if (!r.ok) return setPhase("login");
+    if (!r.ok) {
+      setLoadError(r.data.error ?? `No pudimos cargar el panel (error ${r.status}).`);
+      return setPhase("error");
+    }
     const s = r.data as AdminState;
     setState(s);
     setPeople(s.people);
@@ -121,6 +125,24 @@ export default function Admin() {
     return (
       <Shell>
         <p className="lead">Cargando…</p>
+      </Shell>
+    );
+  }
+
+  if (phase === "error") {
+    return (
+      <Shell>
+        <div className="card login">
+          <h2>No pudimos cargar el panel</h2>
+          <p className="error" role="alert">{loadError}</p>
+          <p className="muted">
+            Si el error habla de la base de datos, revisá que Upstash Redis esté conectado al proyecto en Vercel y
+            hacé un Redeploy.
+          </p>
+          <button className="btn" onClick={() => { setPhase("loading"); load(); }}>
+            Reintentar
+          </button>
+        </div>
       </Shell>
     );
   }
