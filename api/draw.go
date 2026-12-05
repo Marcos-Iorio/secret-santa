@@ -30,6 +30,7 @@ func Draw(w http.ResponseWriter, r *http.Request) {
 
 	people, err := santa.GetPeople()
 	if err != nil {
+		santa.LogErr("POST /api/draw", err)
 		santa.Fail(w, http.StatusInternalServerError, "No pudimos leer la base de datos.")
 		return
 	}

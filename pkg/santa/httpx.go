@@ -2,6 +2,7 @@ package santa
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 )
 
@@ -10,6 +11,15 @@ func JSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
+}
+
+// LogErr escribe en los logs de Vercel (Runtime Logs) el error real de la base de datos.
+func LogErr(where string, errs ...error) {
+	for _, err := range errs {
+		if err != nil {
+			log.Printf("%s: %v", where, err)
+		}
+	}
 }
 
 func Fail(w http.ResponseWriter, status int, msg string) {
