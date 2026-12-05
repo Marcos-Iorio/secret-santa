@@ -19,8 +19,8 @@ api/                 Funciones Go de Vercel (una por endpoint)
   admin/people.go      PUT  /api/admin/people     editar la lista
   admin/settings.go    PUT  /api/admin/settings   año y regalo mínimo
   admin/reset.go       POST /api/admin/reset
-internal/santa/      Lógica compartida: Redis (REST), sorteo, sesión, mail
-internal/e2e/        Tests de punta a punta con un Redis simulado
+pkg/santa/      Lógica compartida: Redis (REST), sorteo, sesión, mail
+pkg/e2e/        Tests de punta a punta con un Redis simulado
 src/                 Pantallas (Next.js)
 ```
 

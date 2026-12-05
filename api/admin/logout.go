@@ -3,7 +3,7 @@ package handler
 import (
 	"net/http"
 
-	"amigo-invisible/internal/santa"
+	"amigo-invisible/pkg/santa"
 )
 
 // POST /api/admin/logout

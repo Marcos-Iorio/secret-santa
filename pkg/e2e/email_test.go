@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"amigo-invisible/internal/santa"
+	"amigo-invisible/pkg/santa"
 )
 
 // fakeSMTP es un servidor SMTP mínimo (sin TLS, solo en localhost) que guarda lo que recibe.

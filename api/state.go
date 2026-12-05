@@ -3,7 +3,7 @@ package handler
 import (
 	"net/http"
 
-	"amigo-invisible/internal/santa"
+	"amigo-invisible/pkg/santa"
 )
 
 // GET /api/state — estado público. Nunca incluye quién le tocó a quién.

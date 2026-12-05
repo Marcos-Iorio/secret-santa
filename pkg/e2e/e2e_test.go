@@ -11,7 +11,7 @@ import (
 
 	pub "amigo-invisible/api"
 	adm "amigo-invisible/api/admin"
-	"amigo-invisible/internal/santa"
+	"amigo-invisible/pkg/santa"
 )
 
 // fakeUpstash imita la API REST de Upstash para los comandos que usa la app.

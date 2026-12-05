@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"amigo-invisible/internal/santa"
+	"amigo-invisible/pkg/santa"
 )
 
 // PUT /api/admin/people — {people:[{id,name}]}. Solo antes de que empiece el sorteo.

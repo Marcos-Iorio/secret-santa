@@ -3,7 +3,7 @@ package handler
 import (
 	"net/http"
 
-	"amigo-invisible/internal/santa"
+	"amigo-invisible/pkg/santa"
 )
 
 // GET /api/admin/state — solo organizador. Tampoco incluye quién le tocó a quién.

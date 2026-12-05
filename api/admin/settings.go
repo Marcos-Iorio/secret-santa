@@ -4,7 +4,7 @@ import (
 	"math"
 	"net/http"
 
-	"amigo-invisible/internal/santa"
+	"amigo-invisible/pkg/santa"
 )
 
 // PUT /api/admin/settings — {year, minAmount}

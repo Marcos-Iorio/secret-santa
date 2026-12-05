@@ -46,6 +46,7 @@ input:focus-visible,button:focus-visible{outline:3px solid #C9A24B;outline-offse
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field label{font-weight:700;font-size:14px}
 .input{height:48px;border-radius:12px;border:2px solid #CDBF9E;padding:0 14px;font-size:16px;background:#fff;color:#2A1A14;width:100%}
+select.input{cursor:pointer}
 .error{margin:0;color:#9B1C24;font-weight:700;font-size:14px;line-height:1.4}
 .ok{margin:0;color:#1F6B47;font-weight:700;font-size:14px}
 .muted{margin:0;font-size:14px;line-height:1.5;color:#5a4636}

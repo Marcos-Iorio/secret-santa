@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"amigo-invisible/internal/santa"
+	"amigo-invisible/pkg/santa"
 )
 
 // POST /api/draw — {name, email}. Asigna (una sola vez) y manda el mail.
@@ -20,7 +20,7 @@ func Draw(w http.ResponseWriter, r *http.Request) {
 	email := strings.ToLower(strings.TrimSpace(in.Email))
 
 	if santa.Norm(in.Name) == "" {
-		santa.Fail(w, http.StatusBadRequest, "Escribí tu nombre y apellido.")
+		santa.Fail(w, http.StatusBadRequest, "Elegí tu nombre de la lista.")
 		return
 	}
 	if !santa.IsEmail(email) {
@@ -41,7 +41,7 @@ func Draw(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if me == nil {
-		santa.Fail(w, http.StatusBadRequest, "No encontramos ese nombre en la lista. Tocá tu nombre arriba para completarlo.")
+		santa.Fail(w, http.StatusBadRequest, "No encontramos ese nombre. Elegilo de la lista de participantes.")
 		return
 	}
 	if len(people) < 2 {

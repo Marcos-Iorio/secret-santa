@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"time"
 
-	"amigo-invisible/internal/santa"
+	"amigo-invisible/pkg/santa"
 )
 
 // POST /api/admin/login — {password}

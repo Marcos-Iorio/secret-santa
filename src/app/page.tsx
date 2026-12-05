@@ -120,7 +120,7 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              <p className="hint">Tocá tu nombre para completarlo en el formulario.</p>
+              <p className="hint">Elegí tu nombre en el formulario o tocalo acá.</p>
             </div>
           </section>
 
@@ -133,18 +133,23 @@ export default function Home() {
                 </div>
                 <div className="field">
                   <label htmlFor="nm">Nombre y apellido</label>
-                  <input
+                  <select
                     id="nm"
                     className="input"
-                    type="text"
-                    autoComplete="off"
-                    placeholder="Como te anotó el organizador"
                     value={name}
                     onChange={(e) => {
                       setName(e.target.value);
                       setError("");
                     }}
-                  />
+                  >
+                    <option value="">Elegí tu nombre de la lista</option>
+                    {data?.people.map((p) => (
+                      <option key={p.id} value={p.name}>
+                        {p.name}
+                        {p.done ? " · ya sorteó" : ""}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div className="field">
                   <label htmlFor="em">Email</label>
