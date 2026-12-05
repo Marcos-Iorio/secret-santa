@@ -175,12 +175,13 @@ export default function Home() {
                     }}
                   >
                     <option value="">Elegí tu nombre de la lista</option>
-                    {data?.people.map((p) => (
-                      <option key={p.id} value={p.name}>
-                        {p.name}
-                        {p.done ? " · ya sorteó" : ""}
-                      </option>
-                    ))}
+                    {data?.people
+                      .filter((p) => !p.done)
+                      .map((p) => (
+                        <option key={p.id} value={p.name}>
+                          {p.name}
+                        </option>
+                      ))}
                   </select>
                 </div>
                 <div className="field">

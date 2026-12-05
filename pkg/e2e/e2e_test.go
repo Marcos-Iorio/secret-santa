@@ -138,6 +138,14 @@ func TestFlow(t *testing.T) {
 		t.Fatalf("estado público: %s", st)
 	}
 
+	// Cruces: solo organizador, y vacío antes de que empiece el sorteo
+	if c, _, _ := call(adm.Cruces, "GET", ""); c != 401 {
+		t.Fatalf("cruces sin sesión debe dar 401, dio %d", c)
+	}
+	if c, b, _ := call(adm.Cruces, "GET", "", sess); c != 200 || !strings.Contains(b, `"started":false`) || !strings.Contains(b, `"pairs":[]`) {
+		t.Fatalf("cruces antes del sorteo: %d %s", c, b)
+	}
+
 	// Validaciones del sorteo
 	if c, _, _ := call(pub.Draw, "POST", `{"name":"Pepe Gomez","email":"p@x.com"}`); c != 400 {
 		t.Fatalf("nombre inexistente debe dar 400, dio %d", c)
@@ -186,6 +194,25 @@ func TestFlow(t *testing.T) {
 	// los 5 reciben a alguien distinto: es una permutación completa
 	if len(got) != 5 || len(next) != 5 {
 		t.Fatalf("deberían ser 5 cruces distintos: dan=%d reciben=%d", len(next), len(got))
+	}
+
+	// La vista de cruces del admin coincide exactamente con lo que vio cada persona
+	_, cb, _ := call(adm.Cruces, "GET", "", sess)
+	var cr struct {
+		Started bool
+		Pairs   []struct {
+			From, To string
+			Done     bool
+		}
+	}
+	_ = json.Unmarshal([]byte(cb), &cr)
+	if !cr.Started || len(cr.Pairs) != 5 {
+		t.Fatalf("cruces después del sorteo: %s", cb)
+	}
+	for _, p := range cr.Pairs {
+		if next[p.From] != p.To || !p.Done {
+			t.Fatalf("el cruce %s→%s no coincide con lo sorteado (%s)", p.From, p.To, next[p.From])
+		}
 	}
 
 	// Repetir y bloqueos

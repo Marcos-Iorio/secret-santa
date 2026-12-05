@@ -285,6 +285,20 @@ export default function Admin() {
               </button>
             </div>
 
+            <div className="card tight">
+              <h2>Ver sorteo</h2>
+              <p className="muted">
+                Muestra quién le regala a quién. Está en una página aparte para que no lo veas sin querer.
+              </p>
+              <a
+                className="btn-outline"
+                href="/admin/sorteo"
+                style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", color: "#B3262E", borderColor: "#B3262E" }}
+              >
+                Entrar a ver los cruces
+              </a>
+            </div>
+
             <button className="btn-outline" onClick={reset}>
               Reiniciar sorteo
             </button>
