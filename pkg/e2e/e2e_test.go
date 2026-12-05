@@ -127,10 +127,10 @@ func TestFlow(t *testing.T) {
 	if c, b, _ := call(adm.People, "PUT", list, sess); c != 200 {
 		t.Fatalf("guardar lista: %d %s", c, b)
 	}
-	if c, b, _ := call(adm.Settings, "PUT", `{"year":2027,"minAmount":40000}`, sess); c != 200 {
+	if c, b, _ := call(adm.Settings, "PUT", `{"year":2027,"minAmount":40000,"eventDate":"2027-12-25"}`, sess); c != 200 {
 		t.Fatalf("guardar ajustes: %d %s", c, b)
 	}
-	if c, b, _ := call(adm.Settings, "PUT", `{"year":1,"minAmount":40000}`, sess); c != 400 {
+	if c, b, _ := call(adm.Settings, "PUT", `{"year":1,"minAmount":40000,"eventDate":"2027-12-25"}`, sess); c != 400 {
 		t.Fatalf("año inválido: %d %s", c, b)
 	}
 	_, st, _ := call(pub.State, "GET", "")

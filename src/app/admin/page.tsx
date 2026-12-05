@@ -10,9 +10,17 @@ interface Row {
   done: boolean;
 }
 interface AdminState {
-  settings: { year: number; minAmount: number };
+  settings: { year: number; minAmount: number; eventDate: string };
   locked: boolean;
   people: Row[];
+}
+
+// "2027-12-25" (menos N días) → "18 de diciembre". Si la fecha no es válida, "—".
+function fmtDay(iso: string, minusDays = 0): string {
+  const d = new Date(iso + "T12:00:00");
+  if (Number.isNaN(d.getTime())) return "—";
+  d.setDate(d.getDate() - minusDays);
+  return d.toLocaleDateString("es-AR", { day: "numeric", month: "long" });
 }
 
 async function api(path: string, method: string, body?: unknown) {
@@ -33,6 +41,8 @@ export default function Admin() {
   const [people, setPeople] = useState<Row[]>([]);
   const [year, setYear] = useState("");
   const [min, setMin] = useState("");
+  const [eventDate, setEventDate] = useState("");
+  const [sendingId, setSendingId] = useState("");
   const [password, setPassword] = useState("");
   const [newName, setNewName] = useState("");
   const [loginError, setLoginError] = useState("");
@@ -52,6 +62,7 @@ export default function Admin() {
     setPeople(s.people);
     setYear(String(s.settings.year));
     setMin(String(s.settings.minAmount));
+    setEventDate(s.settings.eventDate);
     setPhase("panel");
   }, []);
 
@@ -90,10 +101,24 @@ export default function Admin() {
   }
 
   async function saveSettings() {
-    const r = await api("/api/admin/settings", "PUT", { year: Number(year), minAmount: Number(min) });
+    const r = await api("/api/admin/settings", "PUT", { year: Number(year), minAmount: Number(min), eventDate });
     if (!r.ok) return setSetMsg({ ok: false, text: r.data.error ?? "No se pudo guardar." });
     setSetMsg({ ok: true, text: "Guardado." });
     load();
+  }
+
+  // Reenvía a esa persona su mail del resultado, sin que el organizador vea a quién le tocó.
+  async function resend(p: Row) {
+    if (!confirm(`¿Reenviar el mail a ${p.name}?`)) return;
+    setSendingId(p.id);
+    setPeopleMsg(null);
+    const r = await api("/api/admin/resend", "POST", { id: p.id });
+    setSendingId("");
+    setPeopleMsg(
+      r.ok
+        ? { ok: true, text: `Mail reenviado a ${p.name}.` }
+        : { ok: false, text: r.data.error ?? "No se pudo reenviar." },
+    );
   }
 
   async function reset() {
@@ -221,6 +246,11 @@ export default function Admin() {
                     onChange={(e) => setPeople(people.map((x) => (x.id === p.id ? { ...x, name: e.target.value } : x)))}
                   />
                   <span className={`status${p.done ? " on" : ""}`}>{p.done ? "Ya sorteó" : "Pendiente"}</span>
+                  {p.done && (
+                    <button className="mini-btn" disabled={sendingId === p.id} onClick={() => resend(p)}>
+                      {sendingId === p.id ? "Enviando…" : "Reenviar mail"}
+                    </button>
+                  )}
                   {!locked && (
                     <button
                       className="icon-btn"
@@ -263,8 +293,16 @@ export default function Admin() {
                   <input id="mn" className="input" inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value)} />
                 </div>
               </div>
+              <div className="field">
+                <label htmlFor="ev">Fecha del intercambio</label>
+                <input id="ev" className="input" type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
+              </div>
               <p className="muted">
                 Todos van a ver: Navidad {year}, regalo mínimo {Number(min) >= 0 && min !== "" ? formatMoney(Number(min)) : "—"}.
+              </p>
+              <p className="muted">
+                Recordatorio automático: el <strong>{fmtDay(eventDate, 7)}</strong>, una semana antes, a las 9:00. Le
+                llega a quienes ya sortearon.
               </p>
               {setMsg && (
                 <p className={setMsg.ok ? "ok" : "error"} role="status">

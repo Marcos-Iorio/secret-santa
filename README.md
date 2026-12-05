@@ -20,6 +20,8 @@ api/                 Funciones Go de Vercel (una por endpoint)
   admin/settings.go    PUT  /api/admin/settings   año y regalo mínimo
   admin/reset.go       POST /api/admin/reset
   admin/cruces.go      GET  /api/admin/cruces     quién le toca a quién (solo desde /admin/sorteo)
+  admin/resend.go      POST /api/admin/resend     reenviar el mail a una persona
+  cron/reminders.go    GET  /api/cron/reminders   recordatorio automático (lo llama el cron de Vercel)
 pkg/santa/      Lógica compartida: Redis (REST), sorteo, sesión, mail
 pkg/e2e/        Tests de punta a punta con un Redis simulado
 src/                 Pantallas (Next.js)
@@ -34,6 +36,7 @@ No usa dependencias externas en Go: habla con Upstash por su API REST.
 3. En **Settings → Environment Variables** agregá:
    - `ADMIN_PASSWORD`: la contraseña de `/admin` (obligatoria).
    - `GMAIL_USER` y `GMAIL_APP_PASSWORD`: para los mails (ver abajo).
+   - `CRON_SECRET`: un texto largo y aleatorio (por ejemplo, 32 caracteres) que protege el recordatorio automático. Sin esta variable el recordatorio no se envía.
 4. Redeploy. Entrá a `https://tu-sitio.vercel.app/admin`, cargá la lista, el año y el monto mínimo, y mandá el link `https://tu-sitio.vercel.app` a los participantes.
 
 ## Probar en tu compu
@@ -62,6 +65,12 @@ Salen desde tu cuenta de Gmail por SMTP, sin dominio propio.
 3. En Vercel cargá `GMAIL_USER` (tu Gmail completo) y `GMAIL_APP_PASSWORD` (la clave de 16 letras). Nunca las pongas en el código ni en el repo.
 
 Gmail permite unos 500 mails por día. Los participantes ven tu dirección como remitente y algún mail puede caer en spam. Si el envío falla, o si no configurás estas variables, el sorteo funciona igual: cada persona ve su resultado en pantalla.
+
+## Recordatorio y reenvío de mails
+
+- **Recordatorio automático:** una vez por día (9:00 de Argentina) corre un cron de Vercel (`vercel.json`). Desde 7 días antes de la **fecha del intercambio** (se configura en `/admin`, por defecto el 25 de diciembre) y hasta ese día, manda "¡YA FALTA POCO! Recordá que le tenés que regalar a: …" a quienes ya sortearon. A cada persona le llega una sola vez; si un envío falla, se reintenta al día siguiente. Quien sortea después de la fecha del recordatorio no lo recibe, porque ya acaba de recibir el mail del sorteo.
+- **Reenviar a mano:** en `/admin`, al lado de cada persona que ya sorteó, el botón **Reenviar mail** le manda otra vez su resultado, sin que vos veas a quién le tocó.
+- El cron de Vercel en el plan gratuito corre una vez por día y puede demorar hasta una hora dentro de la hora indicada.
 
 ## Cada año
 

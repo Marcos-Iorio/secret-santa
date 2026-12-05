@@ -40,6 +40,13 @@ func PasswordOK(input string) bool {
 	return safeEq(sign("cmp", input), sign("cmp", real))
 }
 
+// CronOK valida que el pedido venga del cron de Vercel: manda "Authorization: Bearer <CRON_SECRET>".
+// Sin CRON_SECRET configurada, nadie puede disparar el recordatorio.
+func CronOK(r *http.Request) bool {
+	s := os.Getenv("CRON_SECRET")
+	return s != "" && safeEq(r.Header.Get("Authorization"), "Bearer "+s)
+}
+
 func isHTTPS(r *http.Request) bool {
 	return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
 }

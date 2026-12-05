@@ -15,8 +15,9 @@ type Person struct {
 }
 
 type Settings struct {
-	Year      int `json:"year"`
-	MinAmount int `json:"minAmount"`
+	Year      int    `json:"year"`
+	MinAmount int    `json:"minAmount"`
+	EventDate string `json:"eventDate"` // día del intercambio, YYYY-MM-DD (por defecto, el 25 de diciembre)
 }
 
 const (
@@ -24,10 +25,23 @@ const (
 	keySettings = "santa:settings"
 	keyAssign   = "santa:assign"
 	keyClaims   = "santa:claims"
+	keyReminded = "santa:reminded" // quién ya recibió el recordatorio automático
 )
 
 func DefaultSettings() Settings {
-	return Settings{Year: time.Now().Year(), MinAmount: 30000}
+	y := time.Now().Year()
+	return Settings{Year: y, MinAmount: 30000, EventDate: strconv.Itoa(y) + "-12-25"}
+}
+
+var months = []string{"enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"}
+
+// FormatDate pasa "2027-12-25" a "25 de diciembre". Si no se puede, devuelve el texto tal cual.
+func FormatDate(iso string) string {
+	t, err := time.Parse("2006-01-02", iso)
+	if err != nil {
+		return iso
+	}
+	return strconv.Itoa(t.Day()) + " de " + months[t.Month()-1]
 }
 
 var accents = strings.NewReplacer(
@@ -76,6 +90,9 @@ func SetPeople(p []Person) error { return setJSON(keyPeople, p) }
 func GetSettings() (Settings, error) {
 	s := DefaultSettings()
 	_, err := getJSON(keySettings, &s)
+	if s.EventDate == "" { // ajustes guardados antes de existir la fecha
+		s.EventDate = strconv.Itoa(s.Year) + "-12-25"
+	}
 	return s, err
 }
 
@@ -92,7 +109,7 @@ func GetAssign() (map[string]string, error) {
 
 func GetClaims() (map[string]string, error) { return hgetall(keyClaims) }
 
-func ResetDraw() error { return del(keyAssign, keyClaims) }
+func ResetDraw() error { return del(keyAssign, keyClaims, keyReminded) }
 
 // buildAssign sortea al azar quién le regala a quién. Reglas: a nadie le toca
 // él mismo y cada persona recibe exactamente a una (nadie se repite). Los cruces

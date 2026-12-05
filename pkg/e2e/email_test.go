@@ -15,8 +15,11 @@ import (
 	"amigo-invisible/pkg/santa"
 )
 
+type sentMail struct{ rcpt, data string }
+
 // fakeSMTP es un servidor SMTP mínimo (sin TLS, solo en localhost) que guarda lo que recibe.
-func fakeSMTP(t *testing.T) (addr string, got func() (auth, rcpt, data string)) {
+// got devuelve lo último recibido; all, todos los mails en orden.
+func fakeSMTP(t *testing.T) (addr string, got func() (auth, rcpt, data string), all func() []sentMail) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -24,6 +27,7 @@ func fakeSMTP(t *testing.T) (addr string, got func() (auth, rcpt, data string)) 
 	t.Cleanup(func() { ln.Close() })
 	var mu sync.Mutex
 	var gAuth, gRcpt, gData string
+	var msgs []sentMail
 	go func() {
 		for {
 			conn, err := ln.Accept()
@@ -70,6 +74,7 @@ func fakeSMTP(t *testing.T) (addr string, got func() (auth, rcpt, data string)) 
 						}
 						mu.Lock()
 						gData = b.String()
+						msgs = append(msgs, sentMail{rcpt: gRcpt, data: gData})
 						mu.Unlock()
 						send("250 queued")
 					case up == "QUIT":
@@ -83,14 +88,46 @@ func fakeSMTP(t *testing.T) (addr string, got func() (auth, rcpt, data string)) 
 		}
 	}()
 	return ln.Addr().String(), func() (string, string, string) {
-		mu.Lock()
-		defer mu.Unlock()
-		return gAuth, gRcpt, gData
+			mu.Lock()
+			defer mu.Unlock()
+			return gAuth, gRcpt, gData
+		}, func() []sentMail {
+			mu.Lock()
+			defer mu.Unlock()
+			return append([]sentMail(nil), msgs...)
+		}
+}
+
+// decodeMail devuelve el asunto, el destinatario y los cuerpos (texto y html) ya decodificados.
+func decodeMail(t *testing.T, data string) (subject, to string, bodies []string) {
+	t.Helper()
+	msg, err := mail.ReadMessage(strings.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
 	}
+	subject, _ = new(mime.WordDecoder).DecodeHeader(msg.Header.Get("Subject"))
+	_, params, _ := mime.ParseMediaType(msg.Header.Get("Content-Type"))
+	mr := multipart.NewReader(msg.Body, params["boundary"])
+	for {
+		p, err := mr.NextPart()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, _ := io.ReadAll(p)
+		txt, err := base64.StdEncoding.DecodeString(strings.NewReplacer("\r", "", "\n", "").Replace(string(raw)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		bodies = append(bodies, string(txt))
+	}
+	return subject, msg.Header.Get("To"), bodies
 }
 
 func TestEmailGmailSMTP(t *testing.T) {
-	addr, got := fakeSMTP(t)
+	addr, got, _ := fakeSMTP(t)
 	t.Setenv("SMTP_ADDR", addr)
 	t.Setenv("GMAIL_USER", "yo@gmail.com")
 	t.Setenv("GMAIL_APP_PASSWORD", "abcd efgh ijkl mnop") // con espacios, como la muestra Google
