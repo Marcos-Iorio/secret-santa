@@ -183,20 +183,9 @@ func TestFlow(t *testing.T) {
 		got[r.To] = true
 		next[r.From] = r.To
 	}
-	// un único ciclo que recorre a los 5
-	cur, steps := "Marcos Siorio", 0
-	for {
-		cur = next[cur]
-		steps++
-		if cur == "Marcos Siorio" {
-			break
-		}
-		if steps > 10 {
-			t.Fatal("no cierra el ciclo")
-		}
-	}
-	if steps != 5 {
-		t.Fatalf("el ciclo recorre %d personas, esperaba 5", steps)
+	// los 5 reciben a alguien distinto: es una permutación completa
+	if len(got) != 5 || len(next) != 5 {
+		t.Fatalf("deberían ser 5 cruces distintos: dan=%d reciben=%d", len(next), len(got))
 	}
 
 	// Repetir y bloqueos

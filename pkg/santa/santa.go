@@ -1,6 +1,7 @@
 package santa
 
 import (
+	"errors"
 	"math/rand/v2"
 	"regexp"
 	"strconv"
@@ -93,13 +94,30 @@ func GetClaims() (map[string]string, error) { return hgetall(keyClaims) }
 
 func ResetDraw() error { return del(keyAssign, keyClaims) }
 
-// Un único ciclo aleatorio: nadie se toca a sí mismo y nunca queda un último sin pareja.
-func buildCycle(ids []string) map[string]string {
-	a := append([]string(nil), ids...)
-	rand.Shuffle(len(a), func(i, j int) { a[i], a[j] = a[j], a[i] })
-	m := make(map[string]string, len(a))
-	for i, id := range a {
-		m[id] = a[(i+1)%len(a)]
+// buildAssign sortea al azar quién le regala a quién. Reglas: a nadie le toca
+// él mismo y cada persona recibe exactamente a una (nadie se repite). Los cruces
+// mutuos (A→B y B→A) están permitidos. Se mezcla y se reintenta si alguien queda
+// consigo mismo (en promedio ~2.7 intentos), así todos los resultados válidos
+// tienen la misma probabilidad. Requiere al menos 2 personas.
+func buildAssign(ids []string) map[string]string {
+	n := len(ids)
+	perm := rand.Perm(n)
+	for {
+		ok := true
+		for i, p := range perm {
+			if i == p {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			break
+		}
+		perm = rand.Perm(n)
+	}
+	m := make(map[string]string, n)
+	for i, p := range perm {
+		m[ids[i]] = ids[p]
 	}
 	return m
 }
@@ -110,11 +128,14 @@ func EnsureAssign(people []Person) (map[string]string, error) {
 	if m, err := GetAssign(); err != nil || m != nil {
 		return m, err
 	}
+	if len(people) < 2 {
+		return nil, errors.New("hacen falta al menos 2 participantes")
+	}
 	ids := make([]string, len(people))
 	for i, p := range people {
 		ids[i] = p.ID
 	}
-	if _, err := setnxJSON(keyAssign, buildCycle(ids)); err != nil {
+	if _, err := setnxJSON(keyAssign, buildAssign(ids)); err != nil {
 		return nil, err
 	}
 	return GetAssign()

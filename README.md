@@ -75,4 +75,6 @@ Los mails y la pantalla pública toman el año y el monto nuevos automáticament
 
 ## Cómo funciona el sorteo
 
-Al primer sorteo se genera un único ciclo aleatorio entre todos los participantes: cada uno le regala a una persona y recibe de otra, nadie se toca a sí mismo y nunca queda alguien sin pareja al final. Se guarda con `SET NX`, así que aunque dos personas sorteen a la vez, el resultado es uno solo. Desde ese momento la lista queda bloqueada hasta que reinicies.
+Al primer sorteo se mezclan todos los participantes al azar y se guarda el resultado completo. Las reglas son dos: a nadie le toca él mismo y cada persona recibe exactamente a una, así que una vez que alguien le tocó a otro ya no le toca a nadie más. Los cruces mutuos (A le regala a B y B le regala a A) están permitidos.
+
+Se arma todo de entrada, y no a medida que cada uno sortea, para que nunca pueda quedar una última persona sin nadie válido y para que dos personas sorteando al mismo tiempo no se pisen. Se guarda con `SET NX`, así que el resultado es uno solo. Desde ese momento la lista queda bloqueada hasta que reinicies.
