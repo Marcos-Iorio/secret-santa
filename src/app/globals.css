@@ -49,14 +49,29 @@ input:focus-visible,button:focus-visible{outline:3px solid #C9A24B;outline-offse
 select.input{cursor:pointer}
 
 /* Ruleta vertical */
-.reel-win{position:relative;width:100%;overflow:hidden;background:#fff;border:2px solid #E6DAC0;border-radius:14px}
+.reel-win{position:relative;width:100%;overflow:hidden;background:#0B2E22;border:3px solid #C9A24B;border-radius:18px;box-shadow:0 0 0 4px rgba(201,162,75,.25),0 12px 28px rgba(0,0,0,.28)}
 .reel-win::before,.reel-win::after{content:"";position:absolute;left:0;right:0;height:64px;z-index:2;pointer-events:none}
-.reel-win::before{top:0;background:linear-gradient(#fff,rgba(255,255,255,0))}
-.reel-win::after{bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff)}
-.reel-strip{transition:transform 5.6s cubic-bezier(.12,.72,.12,1);will-change:transform}
-.reel-item{display:flex;align-items:center;justify-content:center;padding:0 14px;font-family:var(--font-display),Georgia,serif;font-weight:800;font-size:28px;color:#2A1A14;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.reel-band{position:absolute;left:0;right:0;z-index:3;border-top:3px solid #C9A24B;border-bottom:3px solid #C9A24B;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.reel-strip{transition:none}}
+.reel-win::before{top:0;background:linear-gradient(#0B2E22 8%,rgba(11,46,34,0))}
+.reel-win::after{bottom:0;background:linear-gradient(rgba(11,46,34,0),#0B2E22 92%)}
+.reel-strip{position:relative;z-index:1;transition:transform 5.6s cubic-bezier(.12,.72,.12,1);will-change:transform}
+.reel-item{display:flex;align-items:center;justify-content:center;padding:0 22px;font-family:var(--font-display),Georgia,serif;font-weight:800;font-size:28px;color:#FBF5E9;text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Franja verde navideña que brilla detrás del nombre elegido */
+@keyframes reel-glow{0%,100%{box-shadow:0 0 14px rgba(232,201,122,.45),inset 0 0 12px rgba(255,255,255,.14)}50%{box-shadow:0 0 28px rgba(232,201,122,.85),inset 0 0 18px rgba(255,255,255,.26)}}
+@keyframes reel-shine{0%{left:-45%}100%{left:130%}}
+.reel-band{position:absolute;left:0;right:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(90deg,#1B5E3E,#2E8B5A 50%,#1B5E3E);animation:reel-glow 2.4s ease-in-out infinite}
+.reel-band::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);animation:reel-shine 2.4s ease-in-out infinite}
+.reel-band.landed{animation:reel-glow .9s ease-in-out infinite}
+.reel-band.landed::after{animation-duration:1s}
+.reel-mark{position:absolute;z-index:3;width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;filter:drop-shadow(0 0 4px rgba(232,201,122,.9))}
+.reel-mark.l{left:0;border-left:14px solid #E8C97A}
+.reel-mark.r{right:0;border-right:14px solid #E8C97A}
+
+/* Confeti */
+@keyframes confetti-burst{0%{transform:translate(0,0) rotate(0) scale(.5);opacity:1}28%{transform:translate(var(--dx),var(--dy)) rotate(calc(var(--rot) * .4)) scale(1);opacity:1}100%{transform:translate(calc(var(--dx) * 1.25),calc(var(--dy) + 460px)) rotate(var(--rot)) scale(1);opacity:0}}
+.confetti{position:fixed;width:0;height:0;z-index:60;pointer-events:none}
+.confetti-piece{position:absolute;left:0;top:0;display:block;opacity:0;animation-name:confetti-burst;animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-fill-mode:both}
+@media (prefers-reduced-motion:reduce){.reel-strip{transition:none}.reel-band,.reel-band::after,.confetti-piece{animation:none}.confetti{display:none}}
 .error{margin:0;color:#9B1C24;font-weight:700;font-size:14px;line-height:1.4}
 .ok{margin:0;color:#1F6B47;font-weight:700;font-size:14px}
 .muted{margin:0;font-size:14px;line-height:1.5;color:#5a4636}
