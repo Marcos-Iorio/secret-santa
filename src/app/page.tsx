@@ -17,6 +17,17 @@ interface Result {
   already: boolean;
 }
 
+const ROW = 64; // alto de cada nombre en la ruleta (px)
+
+// Tira de nombres para la animación: muchos nombres mezclados y, al final, el que te tocó.
+function buildReel(others: string[], target: string): string[] {
+  const base = others.length ? others : [target];
+  const out: string[] = [];
+  while (out.length < 34) out.push(...[...base].sort(() => Math.random() - 0.5));
+  out.push(target);
+  return out;
+}
+
 export default function Home() {
   const [data, setData] = useState<PublicState | null>(null);
   const [loadError, setLoadError] = useState("");
@@ -25,6 +36,20 @@ export default function Home() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  const [reel, setReel] = useState<string[]>([]);
+  const [spinning, setSpinning] = useState(false);
+  const [go, setGo] = useState(false);
+
+  // Arranca la ruleta un instante después de mostrarla; si algo falla, se corta sola.
+  useEffect(() => {
+    if (!spinning) return;
+    const start = setTimeout(() => setGo(true), 80);
+    const fallback = setTimeout(() => setSpinning(false), 7500);
+    return () => {
+      clearTimeout(start);
+      clearTimeout(fallback);
+    };
+  }, [spinning]);
 
   const load = useCallback(async () => {
     try {
@@ -55,6 +80,11 @@ export default function Home() {
       if (!r.ok) {
         setError(j.error ?? "Algo salió mal.");
       } else {
+        const names = (data?.people ?? []).map((p) => p.name).filter((n) => n !== j.from && n !== j.to);
+        const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        setReel(buildReel(names, j.to));
+        setGo(false);
+        setSpinning(!j.already && !reduce);
         setResult(j);
         load();
       }
@@ -66,6 +96,8 @@ export default function Home() {
   }
 
   function back() {
+    setSpinning(false);
+    setGo(false);
     setResult(null);
     setName("");
     setEmail("");
@@ -171,6 +203,28 @@ export default function Home() {
                   {busy ? "Sorteando…" : "Sortear mi amigo invisible"}
                 </button>
               </form>
+            ) : spinning ? (
+              <div className="card center" aria-live="polite">
+                <Gift size={44} />
+                <h2>Sorteando…</h2>
+                <div className="reel-win" style={{ height: ROW * 3 }}>
+                  <div
+                    className="reel-strip"
+                    style={{ transform: go ? `translateY(-${(reel.length - 2) * ROW}px)` : "translateY(0)" }}
+                    onTransitionEnd={() => setTimeout(() => setSpinning(false), 700)}
+                  >
+                    {reel.map((n, i) => (
+                      <div className="reel-item" style={{ height: ROW }} key={i}>
+                        {n}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="reel-band" style={{ top: ROW, height: ROW }} />
+                </div>
+                <button type="button" className="btn-link" style={{ color: "#5a4636" }} onClick={() => setSpinning(false)}>
+                  Ver resultado ya
+                </button>
+              </div>
             ) : (
               <div className="stack pop" style={{ gap: 16 }}>
                 <div className="card center">

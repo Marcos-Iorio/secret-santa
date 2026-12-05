@@ -47,6 +47,16 @@ input:focus-visible,button:focus-visible{outline:3px solid #C9A24B;outline-offse
 .field label{font-weight:700;font-size:14px}
 .input{height:48px;border-radius:12px;border:2px solid #CDBF9E;padding:0 14px;font-size:16px;background:#fff;color:#2A1A14;width:100%}
 select.input{cursor:pointer}
+
+/* Ruleta vertical */
+.reel-win{position:relative;width:100%;overflow:hidden;background:#fff;border:2px solid #E6DAC0;border-radius:14px}
+.reel-win::before,.reel-win::after{content:"";position:absolute;left:0;right:0;height:64px;z-index:2;pointer-events:none}
+.reel-win::before{top:0;background:linear-gradient(#fff,rgba(255,255,255,0))}
+.reel-win::after{bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff)}
+.reel-strip{transition:transform 5.6s cubic-bezier(.12,.72,.12,1);will-change:transform}
+.reel-item{display:flex;align-items:center;justify-content:center;padding:0 14px;font-family:var(--font-display),Georgia,serif;font-weight:800;font-size:28px;color:#2A1A14;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel-band{position:absolute;left:0;right:0;z-index:3;border-top:3px solid #C9A24B;border-bottom:3px solid #C9A24B;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.reel-strip{transition:none}}
 .error{margin:0;color:#9B1C24;font-weight:700;font-size:14px;line-height:1.4}
 .ok{margin:0;color:#1F6B47;font-weight:700;font-size:14px}
 .muted{margin:0;font-size:14px;line-height:1.5;color:#5a4636}
